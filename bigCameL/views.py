@@ -41,7 +41,7 @@ from .models import TotalBooked
 
 
 @api_view(['GET', 'POST'])
-@renderer_classes([TemplateHTMLRenderer, JSONRenderer, XMLRenderer, CSVRenderer])
+@renderer_classes([TemplateHTMLRenderer, JSONRenderer, XMLRenderer, CSVRenderer, YAMLRenderer])
 def team_view(request):
     teams = Teams.objects.all()
     teams_serializer = TeamsSerializer(teams, many=True)
