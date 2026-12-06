@@ -1,6 +1,7 @@
 import os
 import requests
 import random
+import secrets
 import requests
 import logging
 from django.views import View
@@ -38,6 +39,9 @@ from rest_framework_api_key.models import APIKey
 from rest_framework_api_key.permissions import HasAPIKey
 from django.template.loader import render_to_string
 from .models import TotalBooked
+from django.utils import timezone
+
+
 
 
 @api_view(['GET', 'POST'])
@@ -330,25 +334,39 @@ def createAccount(request):
 
 logger = logging.getLogger(__name__)
 
-def email_validator(request, expiry_minutes=10, otp=random.randint(int(os.getenv('otp_min_range')), int(os.getenv('otp_max_range')))):
 
+def otp_sender(request):
     load_dotenv()
-    email_sent = False
+    otp_min = int(os.getenv('otp_min_range', '100000'))
+    otp_max = int(os.getenv('otp_max_range', '999999'))
+    if otp_min > otp_max:
+        raise ValueError("otp_min_range must not be greater than otp_max_range")
+
+    otp = str(otp_min + secrets.randbelow(otp_max - otp_min + 1))
+    now = int(timezone.now().timestamp())
+    request.session['saved_otp'] = {
+        'otp': otp,
+        'created_at': now,
+        'expires_at': now + 600,
+        'resend_at': now + 60,
+    }
+    return otp
+
+
+def email_sender(request):
 
     data = request.session.get('otp_data')
-
+    
     if not data:
         return redirect('createAccount')
 
     username = data['username']
-    password = data['password']
     email = data['email']
 
-
-    app_name = "CrickWat"
-    logger.error(otp)
-
+    expiry_minutes = 10
+    otp = otp_sender(request)
     
+    app_name = "CrickWat"
 
     html = render_to_string("email.html", {
         "otp": otp,
@@ -372,34 +390,60 @@ def email_validator(request, expiry_minutes=10, otp=random.randint(int(os.getenv
                 "htmlContent": html,
                 "textContent": text,
             },
-            timeout=5,
+            timeout=10,
         )
 
 
+
+
+
         response.raise_for_status()
-
-        if request.method == "POST":
-            logger.error(otp)
-
-            user_otp = request.POST.get('otp')
-            if int(user_otp) == otp:
-                user = User(
-                    username=username,
-                    email=email
-                )
-                user.set_password(password)
-                user.save()
-                del request.session['otp_data']
-                messages.success(request, message="OTP verifyed successfully")
-                return redirect('home')
-            else:
-                messages.error(request, message="Invaild OTP !")
-
-
-        return render(request, "pl/email_otp.html", {"email_sent":email_sent})
+        return True
     except Exception as e:
         logger.error(f"The error is: {type(e).__name__}: {e}")
-        return render(request, "pl/email_otp.html")
+        return False
+
+
+
+def email_validator(request):
+
+    load_dotenv()
+    email_sent = email_sender(request)
+
+    data = request.session.get('otp_data')
+
+    if not data:
+        return redirect('createAccount')
+
+    username = data['username']
+    password = data['password']
+    email = data['email']
+
+    if request.method == "POST":
+        saved_otp = request.session.get('saved_otp')
+        submitted_otp = request.POST.get('otp', '').strip()
+        now = int(timezone.now().timestamp())
+
+        if (
+            saved_otp
+            and saved_otp.get('expires_at', 0) > now
+            and submitted_otp == saved_otp.get('otp')
+        ):
+            user = User(username=username, email=email)
+            user.set_password(password)
+            user.save()
+            request.session.pop('otp_data', None)
+            request.session.pop('saved_otp', None)
+            messages.success(request, message="OTP verified successfully")
+            return redirect('home')
+
+        messages.error(request, message="Invalid or expired OTP")
+        return render(request, "pl/email_otp.html", {"email_sent": False})
+
+    return render(request, "pl/email_otp.html")
+    
+
+    
 
 
 
@@ -612,3 +656,10 @@ def generateAPIkey(request):
 
 def check(request):
     return HttpResponse({("Hello, World")})
+
+
+
+def service_page_view(request):
+    return render(
+        request, "pl/"
+    )
