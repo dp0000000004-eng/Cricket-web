@@ -27,6 +27,5 @@ urlpatterns = [
     path('token-refresh-html/', views.refreshJWTToken, name="refresh_tokne_html"),
     path('api/', views.generateAPIkey, name="get_api"),
     path('email-verify/', views.email_validator, name="otp"),
-    path('hello/', views.check, name="check"),
     
 ]
