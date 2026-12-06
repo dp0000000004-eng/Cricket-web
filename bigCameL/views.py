@@ -321,11 +321,13 @@ def createAccount(request):
         email = request.POST.get("email")
         raw_password = request.POST.get("password")
 
-        request.session['otp_data'] = {
+        request.session['user_data'] = {
             'username':username,
             'password':raw_password,
             'email':email
         }
+        otp_sender(request)
+
 
         return redirect('otp')
 
@@ -350,21 +352,20 @@ def otp_sender(request):
         'expires_at': now + 600,
         'resend_at': now + 60,
     }
+    email_sender(request, otp)
+
     return otp
 
 
-def email_sender(request):
+def email_sender(request, otp):
 
-    data = request.session.get('otp_data')
+    data = request.session.get('user_data')
     
-    if not data:
-        return redirect('createAccount')
 
     username = data['username']
     email = data['email']
 
     expiry_minutes = 10
-    otp = otp_sender(request)
     
     app_name = "CrickWat"
 
@@ -394,9 +395,6 @@ def email_sender(request):
         )
 
 
-
-
-
         response.raise_for_status()
         return True
     except Exception as e:
@@ -408,9 +406,11 @@ def email_sender(request):
 def email_validator(request):
 
     load_dotenv()
-    email_sent = email_sender(request)
+    saved_otp = request.session.get('saved_otp')
+    otp = saved_otp.get('otp')
 
-    data = request.session.get('otp_data')
+
+    data = request.session.get('user_data')
 
     if not data:
         return redirect('createAccount')
@@ -420,22 +420,28 @@ def email_validator(request):
     email = data['email']
 
     if request.method == "POST":
-        saved_otp = request.session.get('saved_otp')
+        print("POST done")
+        print(saved_otp.get('otp'))
+
         submitted_otp = request.POST.get('otp', '').strip()
+        print(submitted_otp)
         now = int(timezone.now().timestamp())
+
 
         if (
             saved_otp
-            and saved_otp.get('expires_at', 0) > now
             and submitted_otp == saved_otp.get('otp')
         ):
             user = User(username=username, email=email)
             user.set_password(password)
             user.save()
-            request.session.pop('otp_data', None)
-            request.session.pop('saved_otp', None)
+            request.session.pop('user_data', None)
             messages.success(request, message="OTP verified successfully")
             return redirect('home')
+
+        
+        request.session.pop('saved_otp', None)
+        
 
         messages.error(request, message="Invalid or expired OTP")
         return render(request, "pl/email_otp.html", {"email_sent": False})
