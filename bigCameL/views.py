@@ -12,7 +12,6 @@ from django.contrib.auth import authenticate, login, logout
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib import messages
 from .forms import BookingForm, UserForm, FamForm
-# from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from rest_framework.renderers import TemplateHTMLRenderer, JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
@@ -64,6 +63,7 @@ def player_view(request, team_id):
     playersSerializer = PlayerSerializer(players, many=True)
     return Response({'players':playersSerializer.data} ,template_name="pl/players.html")
 
+
 @api_view(['GET', 'POST'])
 @renderer_classes([TemplateHTMLRenderer, JSONRenderer])
 def login_view(request):
@@ -99,8 +99,6 @@ logger = logging.getLogger(__name__)
 @renderer_classes([TemplateHTMLRenderer, JSONRenderer, XMLRenderer, YAMLRenderer])
 @throttle_classes([AnonRateThrottle])
 def home(request):
-
-    
 
     load_dotenv()
 
@@ -176,7 +174,7 @@ def home(request):
 
 """
 This class Based view is for experiment purpose 
-For production server Use function baserd view insted
+For production server Use function baserd view instead
 """
 class Home(APIView):
 
@@ -222,8 +220,6 @@ def matches_view(request):
 
 
 
-
-
 @api_view([ 'GET'])
 @renderer_classes([TemplateHTMLRenderer, JSONRenderer, XMLRenderer])
 def venue_view(request):
@@ -237,6 +233,8 @@ def venue_view(request):
 
         template_name="pl/venues.html"
     )
+
+
 
 @api_view(['GET', 'POST'])
 @renderer_classes([TemplateHTMLRenderer, JSONRenderer, XMLRenderer])
@@ -326,9 +324,9 @@ def createAccount(request):
             'password':raw_password,
             'email':email
         }
+
+
         otp_sender(request)
-
-
         return redirect('otp')
 
 
@@ -385,7 +383,7 @@ def email_sender(request, otp):
                 "Content-Type": "application/json",
             },
             json={
-                "sender": {"name": "PawBytes Team", "email": os.getenv('brevo_user')},
+                "sender": {"name": "CrickWat Team", "email": os.getenv('brevo_user')},
                 "to": [{"email": email, "name": username}],
                 "subject": f"{otp} is your {app_name} verification code",
                 "htmlContent": html,
@@ -420,16 +418,13 @@ def email_validator(request):
     email = data['email']
 
     if request.method == "POST":
-        print("POST done")
-        print(saved_otp.get('otp'))
-
         submitted_otp = request.POST.get('otp', '').strip()
-        print(submitted_otp)
         now = int(timezone.now().timestamp())
 
 
         if (
             saved_otp
+            and int(saved_otp.get('expires_at')) > now
             and submitted_otp == saved_otp.get('otp')
         ):
             user = User(username=username, email=email)
@@ -448,9 +443,6 @@ def email_validator(request):
 
     return render(request, "pl/email_otp.html")
     
-
-    
-
 
 
 def logout_view(request):
@@ -660,12 +652,11 @@ def generateAPIkey(request):
     return render(request, 'pl/APIKey.html')
 
 
-def check(request):
-    return HttpResponse({("Hello, World")})
 
-
-
-def service_page_view(request):
-    return render(
-        request, "pl/"
-    )
+"""
+............
+"""
+# def service_page_view(request):
+#     return render(
+#         request, "pl/"
+#     )
