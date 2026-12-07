@@ -598,21 +598,6 @@ def delete_fan_data(request, fan_id):
 
 
 
-# @api_view(['GET', 'POST'])
-# @renderer_classes([JSONRenderer, BrowsableAPIRenderer])
-# def totalSitAPIView(request):
-#     items = TotalSit.objects.all()[0]
-
-#     sitSerializer = TotalSitSerializer(items)
-
-#     store_data = TotalSitSerializer(data=request.data)
-#     store_data.is_valid(raise_exception=True)
-#     store_data.save()
-
-#     return Response(
-#         {"items":sitSerializer.data}
-#     )
-
 
 def getJWTToken(request):
     return render(request, 'pl/jwtToken.html')
