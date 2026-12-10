@@ -124,14 +124,8 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
         'rest_framework.authentication.TokenAuthentication',
         "rest_framework.authentication.SessionAuthentication",
-        # 'rest_framework_api_key.authentication.APIKeyAuthentication', 
 
     ),
-    # "DEFAULT_PERMISSION_CLASSES":(
-    #     "rest_framework_api_key.permissions.HasAPIKey",
-
-    # ),
-
     "DEFAULT_THROTTLE_RATES":{
         'anon':'2/minute',
         'user':'10/minute',
