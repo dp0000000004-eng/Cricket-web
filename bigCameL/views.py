@@ -4,7 +4,6 @@ import random
 import secrets
 import requests
 import logging
-from django.views import View
 from django.shortcuts import render, redirect, resolve_url
 from .models import Teams, Players, Matches, Venues, About_venue, TotalSit, Video
 from .models import Champs, Blog, SitPrice, FanOfIPL, IPLMeta
