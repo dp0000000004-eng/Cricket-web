@@ -11,7 +11,7 @@ from .models import Champs, Blog, SitPrice, FanOfIPL, IPLMeta
 from django.contrib.auth import authenticate, login, logout
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib import messages
-from .forms import BookingForm, UserForm, FamForm
+from .forms import BookingForm, FamForm
 from django.contrib.auth.models import User
 from rest_framework.renderers import TemplateHTMLRenderer, JSONRenderer
 from rest_framework.decorators import api_view, renderer_classes
@@ -24,13 +24,10 @@ from rest_framework_yaml.renderers import YAMLRenderer
 from rest_framework_csv.renderers import CSVRenderer
 from .serializers import ChampsSerializer, BlogSerializer, MatchesSerializer
 from .serializers import FamSerializer
-from django.http import HttpResponse
-from requests import RequestException
 from django.http import JsonResponse
 from rest_framework.views import APIView
-from rest_framework.renderers import BrowsableAPIRenderer
 from rest_framework.decorators import throttle_classes, permission_classes
-from rest_framework.throttling import UserRateThrottle, AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.permissions import IsAuthenticated
 from django.core.paginator import Paginator, EmptyPage
 from .throttles import MatchesThrottle
