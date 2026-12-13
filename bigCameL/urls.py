@@ -2,7 +2,6 @@
 from django.urls import path
 from . import views
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-from .views import Home
 
 urlpatterns = [
     path("login/", views.login_view, name="login"),
