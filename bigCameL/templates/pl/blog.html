@@ -1,5 +1,7 @@
-{% extends 'pl/layout.html' %} {% load static %} {% block title %} Blog {%
-endblock %} {% block body %} {% if blog %}
+{% extends 'pl/layout.html' %} {% load static %} 
+{% block title %} Blog {%endblock %} 
+{% block body %} 
+{% if blog %}
 <h2>{{ blog.year }}</h2>
 <p>{{ blog.text }}</p>
 <br />
@@ -14,4 +16,5 @@ endblock %} {% block body %} {% if blog %}
     >Next<span>&raquo</span></a
   >
 </div>
-{% endif %} {% endblock %}
+{% endif %} 
+{% endblock %}

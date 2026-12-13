@@ -492,6 +492,8 @@ def blog_view(request, team_id):
 def fam_view(request):
     is_ajax = request.headers.get("x-requested-with") == "XMLHttpRequest"
 
+    
+
     if request.user.is_authenticated:
 
         fams = FanOfIPL.objects.all()
@@ -559,7 +561,7 @@ def fam_view(request):
                 template_name="pl/fam.html"
             )
     else:
-        if request.method == 'GET' and is_ajax:
+        if request.method == 'GET':
             # return JsonResponse({"error": "You must be logged in to upload."}, status=403)
 
             perpage = request.query_params.get('perpage', default=3)
@@ -581,16 +583,19 @@ def fam_view(request):
                 },
                 template_name="pl/fam.html"
             )
-    data = {"greetings": random.choice(greetings), "fams": famSerializer.data}
 
     
 
 def delete_fan_data(request, fan_id):
     fan = FanOfIPL.objects.get(id=fan_id)
+    if fan.username_id == request.user.id:
 
-    fan.delete()
-    fan.fan_image.delete(save=False)
-    return redirect("fam")
+
+        fan.delete()
+        fan.fan_image.delete(save=False)
+        return redirect("fam")
+    else :
+        return redirect('/')
 
 
 
